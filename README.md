@@ -13,15 +13,19 @@ Four independent cosmetics ship by default, each with its own allowlist:
 | Custom texture | `cowhat-textures-allowlist.json` | `snowrain`, `Becausepainfully`, `jagling`, `Keekraft` | No (rule matches any item name) | Replaces the item, taking priority over the star |
 | Cat ears | `cowhat-catears.json` | `Becausepainfully` | No | Adds on top |
 | Bear | `cowhat-bear.json` | `jagling` | Yes | Replaces the item |
+| Menorah (replaces a **held** Deific Spade) | `cowhat-spade.json` | `snowrain` | N/A (checks the held item, not the head) | Replaces the item |
 
 Each config lives in `config/` and is auto-created with its defaults on first launch. A player
 can be on any combination of these lists, independently — being on the star's allowlist
 doesn't put you on the custom-texture one, or vice versa.
 
-A fifth feature is a plain display preference rather than a cosmetic, so it has no allowlist:
-`/hatrix crown` (or the button in the `/hatrix` menu) toggles whether a worn "Crown of
-Avarice" is hidden entirely for *any* wearer, exposing their own skin underneath — same idea
-as a "transparent armor" option in other client mods. See **Crown of Avarice** below.
+Two features are plain display preferences rather than per-player cosmetics, so on top of
+their own toggle they have no allowlist at all (or, for the spade, need both):
+- `/hatrix crown` (or the button in the `/hatrix` menu) toggles whether a worn "Crown of
+  Avarice" is hidden entirely for *any* wearer, exposing their own skin underneath — same idea
+  as a "transparent armor" option in other client mods. See **Crown of Avarice** below.
+- `/hatrix spade` toggles whether the Menorah swap above is active at all — it still only
+  applies to wearers on `cowhat-spade.json`; the toggle is a global on/off on top of that.
 
 ## Install (PC)
 `hatrix-1.0.0.jar` is committed at the repo root (auto-rebuilt on every change to `main`), so
@@ -74,21 +78,22 @@ the fallback when nothing more specific (custom texture, bear) applies to that w
 
 ## Custom textures
 A player on `cowhat-textures-allowlist.json` — a separate list from the star's, checked
-independently — can map their own PNG onto any head item. Edit `config/cowhat-textures.json`
-for the match rules:
+independently — can map their own image onto any head item. Any format `NativeImage` can read
+works (PNG, JPEG, BMP, GIF, TGA — it sniffs the real format from the file's content, not its
+extension). Edit `config/cowhat-textures.json` for the match rules:
 
 ```json
 {
   "rules": [
     {"match": "birthday", "file": "party_hat.png"},
-    {"match": "cow", "file": "my_star.png"}
+    {"match": "cow", "file": "my_star.jpg"}
   ]
 }
 ```
 
 - `match` is a case-insensitive substring checked against the item's display name; the first
   matching rule wins. It isn't limited to "cow" — any item name works.
-- `file` is a PNG placed in `config/cowhat/textures/`, drawn as a flat quad sized to the
+- `file` is an image placed in `config/cowhat/textures/`, drawn as a flat quad sized to the
   image's aspect ratio.
 - A player on this allowlist whose item doesn't match any rule gets no texture from this
   feature — they might still get the plain star if they're also on `cowhat-allowlist.json`
@@ -97,12 +102,12 @@ for the match rules:
   that needs an active render context.
 
 ### `/hatrix` menu and command
-`/hatrix` alone opens a small in-game menu (`HatrixScreen`): a button to flip the
-replace/overlay setting below, a text field for the match string, and an **"Add Image..."**
-button that opens your OS's native file picker — pick a PNG from anywhere on your computer and
-it's copied into `config/cowhat/textures/` and wired up to the match rule automatically. No
-chat commands or manual file-copying required. This never touches the network; the image never
-leaves your machine.
+`/hatrix` alone opens a small in-game menu (`HatrixScreen`): buttons to flip the
+replace/overlay, Crown-of-Avarice, and Deific-Spade settings, a text field for the match
+string, and an **"Add Image..."** button that opens your OS's native file picker — pick any
+image from your computer (not just PNG) and it's copied into `config/cowhat/textures/` and
+wired up to the match rule automatically. No chat commands or manual file-copying required.
+This never touches the network; the image never leaves your machine.
 
 The same two actions are also available as chat subcommands (client-side only, never sent to
 the server), if you'd rather script them or skip the menu:
@@ -114,6 +119,11 @@ the server), if you'd rather script them or skip the menu:
 - `/hatrix addtexture <match> <file>` — appends `{"match": "<match>", "file": "<file>"}` to
   `cowhat-textures.json` and reloads. `file` must already exist in `config/cowhat/textures/`
   (the menu's "Add Image..." button does that copy for you).
+- `/hatrix crown` — see **Crown of Avarice** below.
+- `/hatrix spade` — see **Menorah (Deific Spade)** below.
+- `/hatrix debug` — prints what the mod currently sees for your worn head item, held item, and
+  account, against every allowlist and setting — useful for working out why something isn't
+  showing up.
 
 ## Cat ears
 A player on `cowhat-catears.json` gets a pair of black triangle-outline cat ears drawn on top
@@ -135,15 +145,30 @@ applies to whoever you're looking at, not a cosmetic given to a specific player.
 priority over the star/bear/texture icon (there's nothing to show an icon on top of), but
 doesn't affect cat ears, since those don't depend on the head item.
 
+## Menorah (Deific Spade)
+A player on `cowhat-spade.json`, with `/hatrix spade` turned on, has a held "Deific Spade"
+replaced with a brass/gold seven-branched Menorah — a full reskin, same idea as the star
+replacing a cow hat, except this one is a **held item**, not a head item, so it uses a
+different render hook (`PlayerItemInHandLayer`, not `CustomHeadLayer`). Cancelling that
+rendering only skips drawing the item itself; the arm model is unaffected (it's drawn
+elsewhere), so the wearer's arm still renders normally, just holding a Menorah instead.
+Checked whichever hand it's held in, main or off.
+
 ## Notes
-- Two mixins: `LivingEntityRendererMixin` resolves each flag during state extraction (cow hat,
-  matching custom texture, cat ears, bear — each against its own allowlist); `CustomHeadLayerMixin`
-  draws them. The head-item swap (texture, bear, or star) cancels vanilla rendering of that
-  item; cat ears are always additive. A custom texture only cancels rendering when
-  `/hatrix toggle` is in its default ("replace") state — in overlay mode it draws additively,
-  same as cat ears, and the actual item (or the bear/star, if either also applies) stays
-  visible underneath.
-- "Cow hat" detection is by item name. If Hypixel's cow hat is named differently, edit the
-  check in `LivingEntityRendererMixin`.
+- `LivingEntityRendererMixin` resolves every flag during state extraction (cow hat, matching
+  custom texture, cat ears, bear, Crown-of-Avarice hiding, Deific-Spade eligibility — each
+  against its own allowlist, or no allowlist for Crown-of-Avarice); `CustomHeadLayerMixin`
+  draws the head-slot ones, `PlayerItemInHandLayerMixin` draws the held-item one (Menorah).
+  The head-item swap (texture, bear, or star) cancels vanilla rendering of that item, same as
+  Crown-of-Avarice hiding and the Menorah swap; cat ears are always additive. A custom texture
+  only cancels rendering when `/hatrix toggle` is in its default ("replace") state — in overlay
+  mode it draws additively, same as cat ears, and the actual item (or the bear/star, if either
+  also applies) stays visible underneath.
+- "Cow hat" and "Deific Spade" detection are by item name. If Hypixel names either differently,
+  edit the check in `LivingEntityRendererMixin` (head items) or `PlayerItemInHandLayerMixin`
+  (held items).
 - Compiled and mixin targets checked against the 26.3 jar, but not run in-game — there's no
-  GPU in the build container, so exact positioning/visuals are unverified.
+  GPU in the build container, so exact positioning/visuals are unverified. This applies doubly
+  to the Menorah: its hand-pose transform and scale are a best-effort guess at what
+  `PlayerItemInHandLayer`'s own (unreplicated) grip rotation looks like, not something that's
+  been visually confirmed.

@@ -12,6 +12,7 @@ public class LivingEntityRenderStateMixin implements CowHatState {
     private boolean cowhat$catEars;
     private boolean cowhat$bear;
     private boolean cowhat$crownOfAvarice;
+    private boolean cowhat$canReplaceSpade;
 
     @Override public boolean cowhat$isCowHat() { return cowhat$cowHat; }
     @Override public void cowhat$setCowHat(boolean value) { cowhat$cowHat = value; }
@@ -27,4 +28,7 @@ public class LivingEntityRenderStateMixin implements CowHatState {
 
     @Override public boolean cowhat$hasCrownOfAvarice() { return cowhat$crownOfAvarice; }
     @Override public void cowhat$setCrownOfAvarice(boolean value) { cowhat$crownOfAvarice = value; }
+
+    @Override public boolean cowhat$canReplaceSpade() { return cowhat$canReplaceSpade; }
+    @Override public void cowhat$setCanReplaceSpade(boolean value) { cowhat$canReplaceSpade = value; }
 }

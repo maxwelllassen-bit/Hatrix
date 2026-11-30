@@ -1,1 +1,1 @@
-{ "required": true, "package": "com.cowhat.mixin", "compatibilityLevel": "JAVA_25", "client": ["CustomHeadLayerMixin", "LivingEntityRendererMixin", "LivingEntityRenderStateMixin"], "injectors": { "defaultRequire": 1 } }
+{ "required": true, "package": "com.cowhat.mixin", "compatibilityLevel": "JAVA_25", "client": ["CustomHeadLayerMixin", "LivingEntityRendererMixin", "LivingEntityRenderStateMixin", "PlayerItemInHandLayerMixin"], "injectors": { "defaultRequire": 1 } }

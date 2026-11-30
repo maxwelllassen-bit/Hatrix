@@ -5,6 +5,7 @@ import com.cowhat.CatEars;
 import com.cowhat.CowHatAuth;
 import com.cowhat.CowHatState;
 import com.cowhat.CowHatTextures;
+import com.cowhat.DeificSpade;
 import com.cowhat.HatrixSettings;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -39,6 +40,7 @@ public class LivingEntityRendererMixin {
             cs.cowhat$setCatEars(false);
             cs.cowhat$setBear(false);
             cs.cowhat$setCrownOfAvarice(false);
+            cs.cowhat$setCanReplaceSpade(false);
             return;
         }
 
@@ -68,5 +70,9 @@ public class LivingEntityRendererMixin {
         // Bear is an alternative to the star, so it also needs a "cow"-named item.
         cs.cowhat$setBear(cow && bearAuth);
         cs.cowhat$setCrownOfAvarice(hideCrown && item != null && item.contains("crown of avarice"));
+
+        // The held-item check itself happens where the ItemStack is directly available
+        // (PlayerItemInHandLayerMixin); this just resolves identity + the global toggle once.
+        cs.cowhat$setCanReplaceSpade(HatrixSettings.isReplaceDeificSpade() && DeificSpade.isAuthorized(wearer, uuid));
     }
 }

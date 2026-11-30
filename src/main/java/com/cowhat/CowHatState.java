@@ -24,4 +24,12 @@ public interface CowHatState {
      */
     boolean cowhat$hasCrownOfAvarice();
     void cowhat$setCrownOfAvarice(boolean value);
+
+    /**
+     * True if this wearer is on {@link DeificSpade}'s allowlist AND {@code /hatrix spade} is
+     * on. Doesn't depend on what's actually held — the item-name check happens where the held
+     * item is directly available, in {@code PlayerItemInHandLayerMixin}.
+     */
+    boolean cowhat$canReplaceSpade();
+    void cowhat$setCanReplaceSpade(boolean value);
 }

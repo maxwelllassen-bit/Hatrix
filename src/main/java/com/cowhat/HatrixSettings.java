@@ -14,21 +14,25 @@ import java.nio.file.Path;
  *   setting existed) or sits above it additively, the same way cat ears do;
  * - whether a worn "Crown of Avarice" is hidden entirely, exposing the wearer's own skin. This
  *   one isn't gated by any allowlist — it applies to any wearer, since it's a personal display
- *   preference (like a transparent-armor option), not a cosmetic given to a specific player.
+ *   preference (like a transparent-armor option), not a cosmetic given to a specific player;
+ * - whether a held "Deific Spade" is replaced with a Menorah. Unlike the Crown setting, this
+ *   one IS also gated by an allowlist ({@link DeificSpade}) — both need to be true.
  *
- * Loaded once at client init; both flags are read every frame per rendered player, so the read
- * path is a plain volatile read with no locking.
+ * Loaded once at client init; all three flags are read every frame per rendered player, so the
+ * read path is a plain volatile read with no locking.
  */
 public final class HatrixSettings {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("hatrix-settings.json");
     private static volatile boolean customTextureOverlay = false;
     private static volatile boolean hideCrownOfAvarice = false;
+    private static volatile boolean replaceDeificSpade = false;
 
     private HatrixSettings() {}
 
     private static final class Data {
         boolean customTextureOverlay;
         boolean hideCrownOfAvarice;
+        boolean replaceDeificSpade;
     }
 
     public static synchronized void load() {
@@ -38,6 +42,7 @@ public final class HatrixSettings {
             if (data != null) {
                 customTextureOverlay = data.customTextureOverlay;
                 hideCrownOfAvarice = data.hideCrownOfAvarice;
+                replaceDeificSpade = data.replaceDeificSpade;
             }
         } catch (IOException | RuntimeException e) {
             CowHatClient.LOGGER.warn("Hatrix: could not read {}, using defaults", CONFIG, e);
@@ -66,12 +71,24 @@ public final class HatrixSettings {
         return hideCrownOfAvarice;
     }
 
+    public static boolean isReplaceDeificSpade() {
+        return replaceDeificSpade;
+    }
+
+    /** Flips the setting, persists it, and returns the new value. */
+    public static synchronized boolean toggleReplaceDeificSpade() {
+        replaceDeificSpade = !replaceDeificSpade;
+        save();
+        return replaceDeificSpade;
+    }
+
     private static void save() {
         try {
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG,
                     "{\n  \"customTextureOverlay\": " + customTextureOverlay + ",\n"
-                    + "  \"hideCrownOfAvarice\": " + hideCrownOfAvarice + "\n}\n",
+                    + "  \"hideCrownOfAvarice\": " + hideCrownOfAvarice + ",\n"
+                    + "  \"replaceDeificSpade\": " + replaceDeificSpade + "\n}\n",
                     StandardCharsets.UTF_8);
         } catch (IOException e) {
             CowHatClient.LOGGER.warn("Hatrix: could not write {}", CONFIG, e);
