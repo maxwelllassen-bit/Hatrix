@@ -16,4 +16,20 @@ public interface CowHatState {
     /** True if this entity is on the bear allowlist ({@link Bear}) AND wearing a "cow"-named item. */
     boolean cowhat$hasBear();
     void cowhat$setBear(boolean value);
+
+    /**
+     * True if this entity is wearing a "Crown of Avarice"-named item AND the client-wide
+     * {@code /hatrix} setting to hide it is on. Unlike the other flags, this isn't gated by any
+     * allowlist — it's a personal display preference the viewer applies to any wearer.
+     */
+    boolean cowhat$hasCrownOfAvarice();
+    void cowhat$setCrownOfAvarice(boolean value);
+
+    /**
+     * True if this wearer is on {@link DeificSpade}'s allowlist AND {@code /hatrix spade} is
+     * on. Doesn't depend on what's actually held — the item-name check happens where the held
+     * item is directly available, in {@code PlayerItemInHandLayerMixin}.
+     */
+    boolean cowhat$canReplaceSpade();
+    void cowhat$setCanReplaceSpade(boolean value);
 }

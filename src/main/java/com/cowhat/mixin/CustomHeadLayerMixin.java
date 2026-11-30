@@ -33,7 +33,12 @@ public abstract class CustomHeadLayerMixin {
      *   toggle} has switched custom textures to overlay mode, in which case a matched texture
      *   is drawn additively instead, and the real item is left alone (or still replaced by the
      *   bear/star, if either of those also applies to that wearer);
-     * - cat ears are always drawn additively on top of whatever's actually worn.
+     * - cat ears are always drawn additively on top of whatever's actually worn;
+     * - a worn Crown of Avarice is hidden entirely (no allowlist — see {@link HatrixSettings}),
+     *   cancelling vanilla rendering so the wearer's own skin shows through underneath, same as
+     *   not wearing a helmet at all. Takes priority over drawing a bear/star/texture icon, since
+     *   the point is to show nothing there; cat ears are unaffected, since they don't depend on
+     *   the head item.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;FF)V",
@@ -45,11 +50,12 @@ public abstract class CustomHeadLayerMixin {
         boolean bear = cs.cowhat$hasBear();
         boolean star = cs.cowhat$isCowHat();
         boolean ears = cs.cowhat$hasCatEars();
-        if (custom == null && !bear && !star && !ears) return; // fast path: nothing of ours on this entity
+        boolean hideCrown = cs.cowhat$hasCrownOfAvarice();
+        if (custom == null && !bear && !star && !ears && !hideCrown) return; // fast path: nothing of ours on this entity
 
         boolean overlayTexture = custom != null && HatrixSettings.isCustomTextureOverlay();
         boolean replaceTexture = custom != null && !overlayTexture;
-        boolean swap = replaceTexture || bear || star;
+        boolean swap = hideCrown || replaceTexture || bear || star;
 
         EntityModel model = ((RenderLayer) (Object) this).getParentModel();
         pose.pushPose();
@@ -58,14 +64,14 @@ public abstract class CustomHeadLayerMixin {
 
         if (swap) {
             ci.cancel(); // replacing the head item entirely: skip vanilla rendering of it
-            if (!replaceTexture) {
+            if (!hideCrown && !replaceTexture) {
                 pose.pushPose();
                 pose.translate(0.0F, ICON_Y, 0.0F);
                 collector.submitCustomGeometry(pose, RenderTypes.lines(), bear ? Bear::render : StarOfDavid::render);
                 pose.popPose();
             }
         }
-        if (custom != null) { // replace mode drew nothing above, so either mode lands here once
+        if (custom != null && !hideCrown) { // replace mode drew nothing above, so either mode lands here once
             pose.pushPose();
             pose.translate(0.0F, ICON_Y, 0.0F);
             collector.submitCustomGeometry(pose, custom.renderType(), (p, vc) -> CowHatTextures.renderQuad(p, vc, custom, light));

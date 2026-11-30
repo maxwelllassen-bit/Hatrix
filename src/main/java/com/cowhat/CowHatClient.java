@@ -15,6 +15,7 @@ public class CowHatClient implements ClientModInitializer {
         CowHatTextures.loadAllowlist();
         CatEars.load();
         Bear.load();
+        DeificSpade.load();
         HatrixSettings.load();
         HatrixCommand.register();
     }
