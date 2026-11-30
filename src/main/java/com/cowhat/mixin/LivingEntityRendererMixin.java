@@ -5,6 +5,7 @@ import com.cowhat.CatEars;
 import com.cowhat.CowHatAuth;
 import com.cowhat.CowHatState;
 import com.cowhat.CowHatTextures;
+import com.cowhat.HatrixSettings;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -37,6 +38,7 @@ public class LivingEntityRendererMixin {
             cs.cowhat$setCustomTexture(null);
             cs.cowhat$setCatEars(false);
             cs.cowhat$setBear(false);
+            cs.cowhat$setCrownOfAvarice(false);
             return;
         }
 
@@ -50,8 +52,11 @@ public class LivingEntityRendererMixin {
         // Cat ears need no particular head item and don't replace one.
         cs.cowhat$setCatEars(CatEars.isAuthorized(wearer, uuid));
 
+        // Crown-of-Avarice hiding is an unrestricted display preference (see HatrixSettings),
+        // not an allowlist, so it only needs the item name when that setting is actually on.
+        boolean hideCrown = HatrixSettings.isHideCrownOfAvarice();
         String item = null;
-        if (starAuth || textureAuth || bearAuth) {
+        if (starAuth || textureAuth || bearAuth || hideCrown) {
             ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
             if (!head.isEmpty()) item = head.getHoverName().getString().toLowerCase(Locale.ROOT);
         }
@@ -62,5 +67,6 @@ public class LivingEntityRendererMixin {
         cs.cowhat$setCustomTexture(textureAuth ? CowHatTextures.find(item) : null);
         // Bear is an alternative to the star, so it also needs a "cow"-named item.
         cs.cowhat$setBear(cow && bearAuth);
+        cs.cowhat$setCrownOfAvarice(hideCrown && item != null && item.contains("crown of avarice"));
     }
 }

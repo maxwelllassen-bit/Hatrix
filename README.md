@@ -18,6 +18,11 @@ Each config lives in `config/` and is auto-created with its defaults on first la
 can be on any combination of these lists, independently — being on the star's allowlist
 doesn't put you on the custom-texture one, or vice versa.
 
+A fifth feature is a plain display preference rather than a cosmetic, so it has no allowlist:
+`/hatrix crown` (or the button in the `/hatrix` menu) toggles whether a worn "Crown of
+Avarice" is hidden entirely for *any* wearer, exposing their own skin underneath — same idea
+as a "transparent armor" option in other client mods. See **Crown of Avarice** below.
+
 ## Install (PC)
 `hatrix-1.0.0.jar` is committed at the repo root (auto-rebuilt on every change to `main`), so
 you don't need to build it yourself.
@@ -119,6 +124,16 @@ A player on `cowhat-bear.json` who's also wearing a "cow"-named item gets a brow
 outline instead of the star. If a custom texture rule also matches that wearer's item (and
 they're on the custom-texture allowlist), the texture wins; priority is **custom texture →
 bear → plain star**.
+
+## Crown of Avarice
+Toggle via `/hatrix crown` or the button in the `/hatrix` menu. When on, any player wearing an
+item whose name contains "Crown of Avarice" has it hidden entirely — vanilla rendering of it
+is cancelled, the same way the star/bear/texture swap cancels a cow hat, except nothing is
+drawn in its place, so the wearer's own skin shows where the crown would be. Unlike every
+other feature here, this has **no allowlist** — it's a personal display preference that
+applies to whoever you're looking at, not a cosmetic given to a specific player. It takes
+priority over the star/bear/texture icon (there's nothing to show an icon on top of), but
+doesn't affect cat ears, since those don't depend on the head item.
 
 ## Notes
 - Two mixins: `LivingEntityRendererMixin` resolves each flag during state extraction (cow hat,

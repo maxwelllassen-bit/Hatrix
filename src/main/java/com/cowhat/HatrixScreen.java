@@ -52,6 +52,13 @@ public class HatrixScreen extends Screen {
         }).bounds(centerX - 100, y, 200, 20).build());
 
         y += 28;
+        this.addRenderableWidget(Button.builder(crownLabel(), b -> {
+            boolean hidden = HatrixSettings.toggleHideCrownOfAvarice();
+            b.setMessage(crownLabel());
+            setStatus(hidden ? "Crown of Avarice now hidden (shows your skin)." : "Crown of Avarice now shown normally.");
+        }).bounds(centerX - 100, y, 200, 20).build());
+
+        y += 28;
         this.addRenderableWidget(new StringWidget(centerX - 100, y, 200, 20,
                 Component.literal("Match text (e.g. \"cow\", \"birthday\")"), this.font));
         y += 22;
@@ -81,6 +88,11 @@ public class HatrixScreen extends Screen {
     private Component toggleLabel() {
         return Component.literal("Custom texture: "
                 + (HatrixSettings.isCustomTextureOverlay() ? "Overlay (sits above)" : "Replace (default)"));
+    }
+
+    private Component crownLabel() {
+        return Component.literal("Crown of Avarice: "
+                + (HatrixSettings.isHideCrownOfAvarice() ? "Hidden (shows skin)" : "Shown"));
     }
 
     /**

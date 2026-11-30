@@ -9,28 +9,36 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Small persisted client-side settings, toggled via {@code /hatrix}. Currently just whether a
- * matched custom texture replaces the head item (the default, same as before this setting
- * existed) or sits above it additively, the same way cat ears do.
+ * Small persisted client-side settings, toggled via {@code /hatrix}:
+ * - whether a matched custom texture replaces the head item (the default, same as before this
+ *   setting existed) or sits above it additively, the same way cat ears do;
+ * - whether a worn "Crown of Avarice" is hidden entirely, exposing the wearer's own skin. This
+ *   one isn't gated by any allowlist — it applies to any wearer, since it's a personal display
+ *   preference (like a transparent-armor option), not a cosmetic given to a specific player.
  *
- * Loaded once at client init; the flag is read every frame per rendered player, so the read
+ * Loaded once at client init; both flags are read every frame per rendered player, so the read
  * path is a plain volatile read with no locking.
  */
 public final class HatrixSettings {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("hatrix-settings.json");
     private static volatile boolean customTextureOverlay = false;
+    private static volatile boolean hideCrownOfAvarice = false;
 
     private HatrixSettings() {}
 
     private static final class Data {
         boolean customTextureOverlay;
+        boolean hideCrownOfAvarice;
     }
 
     public static synchronized void load() {
         if (!Files.exists(CONFIG)) return;
         try {
             Data data = new Gson().fromJson(Files.readString(CONFIG, StandardCharsets.UTF_8), Data.class);
-            if (data != null) customTextureOverlay = data.customTextureOverlay;
+            if (data != null) {
+                customTextureOverlay = data.customTextureOverlay;
+                hideCrownOfAvarice = data.hideCrownOfAvarice;
+            }
         } catch (IOException | RuntimeException e) {
             CowHatClient.LOGGER.warn("Hatrix: could not read {}, using defaults", CONFIG, e);
         }
@@ -42,14 +50,31 @@ public final class HatrixSettings {
 
     /** Flips the setting, persists it, and returns the new value. */
     public static synchronized boolean toggleCustomTextureOverlay() {
-        boolean value = !customTextureOverlay;
-        customTextureOverlay = value;
+        customTextureOverlay = !customTextureOverlay;
+        save();
+        return customTextureOverlay;
+    }
+
+    public static boolean isHideCrownOfAvarice() {
+        return hideCrownOfAvarice;
+    }
+
+    /** Flips the setting, persists it, and returns the new value. */
+    public static synchronized boolean toggleHideCrownOfAvarice() {
+        hideCrownOfAvarice = !hideCrownOfAvarice;
+        save();
+        return hideCrownOfAvarice;
+    }
+
+    private static void save() {
         try {
             Files.createDirectories(CONFIG.getParent());
-            Files.writeString(CONFIG, "{\n  \"customTextureOverlay\": " + value + "\n}\n", StandardCharsets.UTF_8);
+            Files.writeString(CONFIG,
+                    "{\n  \"customTextureOverlay\": " + customTextureOverlay + ",\n"
+                    + "  \"hideCrownOfAvarice\": " + hideCrownOfAvarice + "\n}\n",
+                    StandardCharsets.UTF_8);
         } catch (IOException e) {
             CowHatClient.LOGGER.warn("Hatrix: could not write {}", CONFIG, e);
         }
-        return value;
     }
 }
